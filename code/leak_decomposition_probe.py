@@ -159,8 +159,20 @@ def load_rgb(path: str):
 
 
 def apply_mask(rgb, mode: str):
-    """mode in {full, background, trace}. background/trace use the first-pass
-    ink mask (see limitations in the module docstring)."""
+    """mode in {full, background, background_inpaint, trace}. background/
+    trace use the first-pass ink mask (see limitations in the module
+    docstring).
+
+    NOTE (post-review fix): "background" (white-out) leaves the exact ink
+    silhouette visible as a flat-colour cutout against non-white paper
+    (flagged independently by two reviewers), so any signal recovered from
+    it is confounded with stroke-shape leakage through the cutout boundary.
+    "background_inpaint" reconstructs the covered pixels from the
+    surrounding paper texture instead, removing that confound; it is the
+    mode that should be used for any new disease/cohort/identity claim
+    about the "background" channel. "background" (white-out) is kept only
+    so the two can be compared directly.
+    """
     if mode == "full":
         return rgb
     from mech2_suppression import get_trace_mask
@@ -170,6 +182,16 @@ def apply_mask(rgb, mode: str):
         out[~ink] = 255          # keep ink, blank the background
     elif mode == "background":
         out[ink] = 255           # blank the ink, keep background/template
+    elif mode == "background_inpaint":
+        from background_inpaint import inpaint_background
+        out = inpaint_background(rgb, ink)
+    elif mode == "binary_mask":
+        out = np.full_like(rgb, 255)  # stroke shape only: no paper, colour or intensity
+        out[ink] = 0
+    elif mode == "background_patches":
+        # ink-free paper tiles only, scrambled into a mosaic (no stroke, no layout)
+        from background_patches import background_patches
+        out, _ = background_patches(rgb, ink)
     else:
         raise ValueError(mode)
     return out

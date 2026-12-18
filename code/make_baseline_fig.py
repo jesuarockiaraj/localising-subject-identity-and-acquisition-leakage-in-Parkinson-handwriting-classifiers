@@ -41,10 +41,10 @@ axes[0].set_ylabel("Cross-cohort AUC", fontsize=10.5)
 
 handles = [plt.Line2D([0], [0], marker="o", linestyle="", markersize=9, color=TEAL),
            plt.Line2D([0], [0], marker="o", linestyle="", markersize=9, color=INDIGO)]
-fig.legend(handles, ["Independently verified (4 seeds)", "Original, unverified (5 seeds)"],
+fig.legend(handles, ["4 seeds; used in causal comparisons", "5 seeds; context only"],
            loc="lower center", ncol=2, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.0))
 
 plt.tight_layout(rect=[0, 0.1, 1, 1])
-plt.savefig("baseline_fig.png", dpi=220)
+plt.savefig("baseline_fig.png", dpi=300)
 plt.savefig("baseline_fig.pdf")
 print("done")

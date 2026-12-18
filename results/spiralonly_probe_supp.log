@@ -1,0 +1,18 @@
+[data] 470 drawings | 120 subjects | cohorts={np.str_('handpd'): np.int64(368), np.str_('kaggle'): np.int64(102)}
+
+=== mode: full ===
+  subject re-ID@1 : 0.240  (95% CI 0.185-0.296, chance 0.007)
+  cohort bal-acc  : 0.972  (chance 0.50)
+
+=== mode: background ===
+  subject re-ID@1 : 0.009  (95% CI 0.000-0.027, chance 0.007)
+  cohort bal-acc  : 0.500  (chance 0.50)
+
+=== mode: trace ===
+  subject re-ID@1 : 0.240  (95% CI 0.185-0.296, chance 0.007)
+  cohort bal-acc  : 0.972  (chance 0.50)
+
+READ-OUT: compare subject re-ID@1 across modes.
+  full ~ trace >> background  -> identity is trace-intrinsic; mech2 low headroom (Fork-B risk).
+  full ~ background >> trace  -> identity is in background/template; mech2 has headroom.
+  cohort bal-acc high in background -> acquisition marker contaminates cross-cohort transfer.

@@ -1,13 +1,17 @@
-"""Reproduces Table 6 (calibration): Brier score and expected calibration
-error (ECE, 10 equal-width bins) for EfficientNet-B0's subject-level
-predicted probabilities under P1, P2, and both cross-cohort directions.
+"""Reproduces Supplementary Table S5 (calibration): Brier score and expected
+calibration error (ECE, 10 equal-width bins) for EfficientNet-B0's
+subject-level predicted probabilities under P1, P2 and both cross-cohort
+directions, mean +/- SD over four seeds.
 
-Reuses the ORIGINAL (pre-correction) predictions already generated for
-Table 1, per the manuscript's own disclosure that this table carries the
-same provenance caveat as Table 1's original predictions -- it is not
-re-run on the newly verified seeds. Was originally an ad hoc calculation;
-this script makes it reproducible.
+All rows use the four-seed (999, 1001-1003), ten-fold EfficientNet-B0 runs
+behind main-text Table 1. P1/P2 rows are computed twice: from those
+predictions (test fold used for early stopping, as in Table 1) and from the inner-validation
+predictions (early stopping on a split carved from each fold's training
+subjects; results_innerval_raw_seed*). Cross-cohort rows are unaffected,
+since their validation slice is always carved from the training cohort.
 """
+import glob
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss
@@ -49,14 +53,18 @@ def per_seed_metrics(df):
 
 
 def main():
-    handpd = pd.read_csv("results_baseline/predictions_handpd_spiral.csv")
-    h2k = pd.read_csv("results_baseline/predictions_cross_handpd_spiral_to_kaggle_spiral.csv")
-    k2h = pd.read_csv("results_baseline/predictions_cross_kaggle_spiral_to_handpd_spiral.csv")
+    handpd = pd.read_csv("results_verify_combined_4seed/predictions_handpd_spiral.csv")
+    inner = pd.concat([pd.read_csv(f) for f in
+                       sorted(glob.glob("results_innerval_raw_seed*/predictions_handpd_spiral.csv"))])
+    h2k = pd.read_csv("results_verify_cross_h2k_4seed/predictions_cross_handpd_spiral_to_kaggle_spiral.csv")
+    k2h = pd.read_csv("results_verify_cross_k2h_4seed/predictions_cross_kaggle_spiral_to_handpd_spiral.csv")
 
     rows = []
     for label, df, protocol in [
         ("P1 (image-level)", handpd, "P1_image"),
         ("P2 (subject-grouped)", handpd, "P2_subject"),
+        ("P1 (image-level), inner validation", inner, "P1_image"),
+        ("P2 (subject-grouped), inner validation", inner, "P2_subject"),
     ]:
         sub = subject_level(df, protocol)
         b_mean, b_sd, e_mean, e_sd = per_seed_metrics(sub)

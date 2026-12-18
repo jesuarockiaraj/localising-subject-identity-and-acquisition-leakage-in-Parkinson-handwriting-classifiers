@@ -21,7 +21,7 @@ from sklearn.metrics import roc_auc_score, balanced_accuracy_score
 from mech2_suppression import get_trace_mask, standardize_resolution
 from leak_decomposition_probe import parse_handpd, parse_kaggle, _is_qc, _load_backbone
 
-MODES = ["full", "background", "trace"]
+MODES = ["full", "background", "background_inpaint", "trace"]
 
 
 def make_view(rgb, ink_mask, mode):
@@ -32,24 +32,35 @@ def make_view(rgb, ink_mask, mode):
         out[~ink_mask] = 255
     elif mode == "background":
         out[ink_mask] = 255
+    elif mode == "background_inpaint":
+        from background_inpaint import inpaint_background
+        out = inpaint_background(rgb, ink_mask)
+    elif mode == "binary_mask":
+        out = np.full_like(rgb, 255)  # stroke shape only: no paper, colour or intensity
+        out[ink_mask] = 0
+    elif mode == "background_patches":
+        # ink-free paper tiles only, scrambled into a mosaic (no stroke, no layout)
+        from background_patches import background_patches
+        out, _ = background_patches(rgb, ink_mask)
     return out
 
 
-def run_cohort(root, glob_pat, label_fn, cohort_name, condition_label):
+def run_cohort(root, glob_pat, label_fn, cohort_name, condition_label, modes=None):
+    modes = modes or MODES
     model, tfm, torch = _load_backbone()
     paths = sorted(glob.glob(glob_pat, recursive=True))
     paths = [p for p in paths if not _is_qc(p)]
     print(f"\n[{cohort_name} / {condition_label}] {len(paths)} images from {root}")
 
     labels, subjects = [], []
-    feats = {m: [] for m in MODES}
+    feats = {m: [] for m in modes}
     for p in paths:
         subj, y = label_fn(p)
         bgr = cv2.imread(p, cv2.IMREAD_COLOR)
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         rgb = standardize_resolution(rgb, 512)
         ink = get_trace_mask(rgb)
-        for mode in MODES:
+        for mode in modes:
             view = make_view(rgb, ink, mode)
             x = tfm(Image.fromarray(view)).unsqueeze(0)
             with torch.no_grad():
@@ -61,7 +72,7 @@ def run_cohort(root, glob_pat, label_fn, cohort_name, condition_label):
     subjects = np.array(subjects)
     print(f"  n={len(y)}  PD frac={y.mean():.3f}  n_subjects={len(set(subjects))}")
     out = {}
-    for mode in MODES:
+    for mode in modes:
         F = np.stack(feats[mode])
         n_groups = len(set(subjects))
         n_splits = min(5, n_groups)

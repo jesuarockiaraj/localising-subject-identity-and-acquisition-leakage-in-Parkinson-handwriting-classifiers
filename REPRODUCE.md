@@ -1,44 +1,59 @@
 # Full reproduction commands, table by table
 
-All commands assume you are in the repository root with `code/` on your path
-(`cd code` or add it to `PYTHONPATH`), the datasets downloaded and laid out
-per the main `README.md`, and the derived `Datasets_2a/` / `Datasets_marker/`
-/ `Datasets_marker_2a/` mirrors already generated (commands for that are in
-the README's "Datasets" section — run those first if you haven't).
+All commands assume you are in the repository's `code/` directory, the
+datasets downloaded and laid out per the main `README.md`, and the derived
+`Datasets_2a/`, `Datasets_2a_intensity/`, `Datasets_marker/` and
+`Datasets_marker_2a/` mirrors already generated (commands in the README's
+"Datasets" section). Every `--seeds` value below is the one used for the
+numbers in the manuscript.
 
-Every `--seeds` value below is copied directly from what was actually run
-for the numbers in the manuscript, not a guess.
+Numbering follows the manuscript: main-text Tables 1-6 and Figures 1-8;
+Supplementary Tables S1-S8, Supplementary Figure S1, Supplementary Notes
+N1-N2 and Supplementary Algorithms S1-S4.
+
+**Early stopping in the training harness.** `pd_loso_pipeline_cross_dataset.py`
+now always stops early on an inner validation split carved from each fold's
+training subjects (`carve_inner_validation`). The within-cohort numbers that
+the manuscript labels "test-fold early stopping" (Table 1's P1/P2 cells, the
+test-fold rows of Table 5 and Supplementary Table S5, and Supplementary
+Table S4) were produced by the earlier version of the harness, which used the
+held-out test fold for early stopping; their prediction files are included in
+`results/`, and every downstream statistic can be regenerated from them.
+Re-running the commands below with the current harness gives the
+inner-validation numbers instead. Cross-cohort runs always selected the
+checkpoint on the training cohort and are unaffected.
+
+**Operational note.** The harness writes to `results/` and overwrites the
+previous run. Move or rename `results/` after each run (the folder names
+under `results/` in this repository record which run is which):
+```bash
+mv results results_my_run_name
+```
 
 ---
 
-## Table 1 — Baseline replication
+## Table 1 - Baseline replication (and Figure 3)
 
-**HandPD spiral, P1 vs. P2 (all rows, verified: seeds 999, 1001–1003):**
+HandPD spiral, P1 vs. P2, EfficientNet-B0, seeds 999, 1001-1003:
 ```bash
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets/HandPD \
     --task spiral --models efficientnet_b0 --seeds 999 1001 1002 1003
 ```
+Test-fold-early-stopping predictions: `results/results_verify_combined_4seed/`.
+Inner-validation predictions: `results/results_innerval_raw_seed*/`.
 
-**Cross-cohort HandPD→Kaggle, EfficientNet-B0 (verified):**
+Cross-cohort, EfficientNet-B0:
 ```bash
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets/HandPD \
     --task spiral --test-root Datasets/kaggle --test-task spiral --test-name kaggle \
     --models efficientnet_b0 --seeds 999 1001 1002 1003
-```
-
-**Cross-cohort Kaggle→HandPD, EfficientNet-B0 (verified):**
-```bash
 python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets/kaggle \
     --task spiral --test-root Datasets/HandPD --test-task spiral --test-name handpd \
     --models efficientnet_b0 --seeds 999 1001 1002 1003
 ```
 
-**VGG-16 / ResNet-50 cross-cohort cells (both directions) — NOT independently
-re-verified in this study** (see Limitations). The exact original invocation
-that produced the numbers printed in the manuscript is unknown/under-specified
-and is exactly the provenance issue the manuscript discloses — do not treat a
-fresh run of the command below as reproducing the *same* numbers, only as
-regenerating the *comparison* honestly from scratch:
+VGG-16 / ResNet-50 cross-cohort cells (five seeds, context only; produced by
+a separate run whose exact configuration was not logged, see Limitations):
 ```bash
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets/HandPD \
     --task spiral --test-root Datasets/kaggle --test-task spiral --test-name kaggle \
@@ -48,56 +63,26 @@ python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets/kaggle
     --models vgg16 resnet50 --seeds 1 2 3 4 5
 ```
 
-**Figure 3** (cross-cohort AUC by architecture, visualising Table 1) — edit
-the recorded `H2K`/`K2H` values at the top of `make_baseline_fig.py` to
-match the table above, then:
-```bash
-python make_baseline_fig.py
-```
+Figure 3: `python make_baseline_fig.py` (values recorded at the top of the
+script).
 
 ---
 
-## Table 2 — Identity/cohort probe, raw images
-
-```bash
-python leak_decomposition_probe.py \
-    --handpd-glob "Datasets/HandPD/**/*.jpg" \
-    --kaggle-glob "Datasets/kaggle/drawings/**/*.png"
-```
-Prints subject re-ID@1 and cohort balanced accuracy per mode (full /
-background / trace) directly to stdout — this table is transcribed from
-console output, not saved to a file by the script as shipped.
-
----
-
-## Table 3 — Stratified re-identification + label-shuffle control
-
-`leak_decomposition_probe.py` caches its extracted features on request
-(`--save-features`), which is what `stratified_reid.py` needs:
+## Table 2 - Identity/cohort probe, raw images
 
 ```bash
 python leak_decomposition_probe.py \
     --handpd-glob "Datasets/HandPD/**/*.jpg" \
     --kaggle-glob "Datasets/kaggle/drawings/**/*.png" \
-    --modes full --save-features
-python stratified_reid.py
+    --modes full background background_inpaint trace binary_mask background_patches
 ```
-The first command writes `scratch_feats_full.npy` / `scratch_subjects_full.npy`
-in the current directory; `stratified_reid.py` reads them directly (no
-flags of its own). Verified end to end: this reproduces every number in
-Table 3 exactly, including the pooled row matching Table 2's "Full" row to
-three decimal places (0.327) — Table 3 was regenerated with this exact
-pipeline run after an earlier version was found to be out of sync with
-Table 2 (see the manuscript's Table 3 caption for the disclosure).
+Prints subject re-ID@1 (with chance) and cohort balanced accuracy per view.
+`background_inpaint` uses `background_inpaint.py`; `background_patches` uses
+`background_patches.py` (ink-free paper tiles, shuffled). The patches view
+together with its disease probe is also run by `python rerun_background_patches.py`.
 
----
+## Table 3 - Rendering-invariance ladder, raw images (and Figure 5)
 
-## Table 4 / Table 6 — Rendering-invariance ladder (raw / suppressed)
-
-(Note: this used to be mislabeled "Table 4 / Table 5" here — Table 5 is
-actually the separate probe-supp table below. Fixed.)
-
-**Raw images (Table 4):**
 ```bash
 python rendering_invariance_probe.py \
     --handpd-glob "Datasets/HandPD/**/*.jpg" \
@@ -105,24 +90,7 @@ python rendering_invariance_probe.py \
     --out rendering_invariance_results.json
 ```
 
-**Suppressed images (Table 6 / "rendering-supp"):**
-```bash
-python rendering_invariance_probe.py \
-    --handpd-glob "Datasets_2a/HandPD/**/*.jpg" \
-    --kaggle-glob "Datasets_2a/kaggle/drawings/**/*.png" \
-    --out rendering_invariance_results_suppressed.json
-```
-
-**Figure 5** (raw vs. suppressed ladder, side by side) — edit the recorded
-`RAW_REID`/`RAW_AUC`/`SUPP_REID`/`SUPP_AUC` values at the top of
-`make_rendering_ladder_fig.py` to match Tables 4 and 6, then:
-```bash
-python make_rendering_ladder_fig.py
-```
-
----
-
-## Table 5 (probe-supp) — Identity/cohort probe, suppressed images
+## Table 4 - Identity/cohort probe, suppressed images
 
 ```bash
 python leak_decomposition_probe.py \
@@ -130,193 +98,75 @@ python leak_decomposition_probe.py \
     --kaggle-glob "Datasets_2a/kaggle/drawings/**/*.png"
 ```
 
----
+## Table 5 - Causal comparison (and Figure 6)
 
-## Aspect-ratio / resolution-artefact control (Section 4.6)
-
-```bash
-python aspect_ratio_control.py
-```
-No flags — paths are hardcoded to `Datasets/HandPD` and `Datasets/kaggle`
-inside the script.
-
----
-
-## HandPD clean pen-only split (Section 4.7)
-
-First verify the colour direction (dark ink = printed guide, blue ink = pen
-stroke) before trusting the split below:
-```bash
-python verify_guide_color.py
-```
-Then reproduce the clean pen-only re-ID number:
-```bash
-python handpd_clean_split.py
-```
-No flags — same hardcoded paths as above.
-
----
-
-## Table 8 — Guide-excluded, colour-separated pen-only rendering-invariance ladder
-
-**Raw images:**
-```bash
-python rendering_invariance_penonly.py \
-    --handpd-glob "Datasets/HandPD/**/*.jpg" \
-    --kaggle-glob "Datasets/kaggle/drawings/**/*.png" \
-    --out rendering_invariance_penonly_results.json
-```
-
-**Suppressed images** (reconstructs the guide-excluded pen-only view by
-isolating the pen mask on the raw image first, then rendering it through
-`mech2_suppression.render()` — equivalent to what a corrected suppression
-pipeline would output, without regenerating `Datasets_2a/`):
-```bash
-python rendering_invariance_penonly_suppressed.py \
-    --handpd-glob "Datasets/HandPD/**/*.jpg" \
-    --kaggle-glob "Datasets_2a/kaggle/drawings/**/*.png" \
-    --out rendering_invariance_penonly_suppressed_results.json
-```
-
----
-
-## Table 9 — Background-only disease decodability (raw vs. suppressed, both cohorts)
-
-```bash
-python background_disease_probe.py
-```
-No flags — paths for both cohorts (raw and suppressed) are hardcoded inside
-the script. Writes `background_disease_probe_results.json`.
-
-**Suppressed P1 vs. P2 identity-leakage gap** (aggregates existing
-predictions from `results_2a_verify_seeds_999_1001_1002_1003/` — no new
-training needed):
-```bash
-python compute_suppressed_p1.py
-```
-
----
-
-## Table 10 — Calibration (Brier / ECE)
-
-```bash
-python make_calibration_table.py
-```
-Reads `results/results_baseline/predictions_handpd_spiral.csv` (P1/P2) and
-`predictions_cross_handpd_spiral_to_kaggle_spiral.csv` /
-`predictions_cross_kaggle_spiral_to_handpd_spiral.csv` (both cross-cohort
-directions) — the same *original*, pre-correction predictions the
-manuscript's own text says this table reuses, not the newly verified ones
-— aggregates to one mean probability per (seed, subject), computes Brier
-score and 10-equal-width-bin ECE per seed, and reports mean &plusmn; SD.
-Writes `calibration_table.csv`. **Verified exact**: reproduces all eight
-numbers in Table 8 to three decimal places.
-
-**Figure 7** (Brier/ECE bar chart) — edit the recorded `BRIER`/`ECE` values
-at the top of `make_calibration_fig.py` to match Table 8, then:
-```bash
-python make_calibration_fig.py
-```
-
----
-
-## Table 11 — Generalisation to meander / wave
-
-**HandPD meander, raw P1/P2 (original, five seeds):**
-```bash
-python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets/HandPD \
-    --task meander --models efficientnet_b0 --seeds 1 2 3 4 5
-```
-**HandPD meander, suppressed:**
-```bash
-python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_2a/HandPD \
-    --task meander --models efficientnet_b0 --seeds 1 2 3 4 5
-```
-**Kaggle wave, raw:**
-```bash
-python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets/kaggle \
-    --task wave --models efficientnet_b0 --seeds 1 2 3 4 5
-```
-**Kaggle wave, suppressed:**
-```bash
-python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets_2a/kaggle \
-    --task wave --models efficientnet_b0 --seeds 1 2 3 4 5
-```
-**Paired comparison (repeat for wave with its own prediction files):**
-```bash
-python compare_2a_vs_baseline.py --protocol P2_subject --model efficientnet_b0 \
-    --baseline results/predictions_handpd_meander_raw.csv \
-    --treat    results/predictions_handpd_meander_2a.csv
-```
-(rename/move each run's `results/predictions_handpd_meander.csv` before the
-next run, per the "GOTCHA" in the harness noted below.)
-
----
-
-## Table 7 — Causal comparison, all three rows
-
-**1. Within-cohort HandPD spiral, suppressed (verified):**
+Suppressed-image runs (the raw runs are those of Table 1):
 ```bash
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_2a/HandPD \
     --task spiral --models efficientnet_b0 --seeds 999 1001 1002 1003
-python compare_2a_vs_baseline.py --protocol P2_subject --model efficientnet_b0 \
-    --baseline results/results_verify_combined_4seed/predictions_handpd_spiral.csv \
-    --treat    results/results_2a_verify_seeds_999_1001_1002_1003/predictions_handpd_spiral.csv
-```
-
-**2. Cross-cohort HandPD→Kaggle, suppressed (verified):**
-```bash
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_2a/HandPD \
     --task spiral --test-root Datasets_2a/kaggle --test-task spiral --test-name kaggle \
     --models efficientnet_b0 --seeds 999 1001 1002 1003
-python compare_2a_vs_baseline.py --model efficientnet_b0 \
-    --baseline results/results_verify_cross_h2k_4seed/predictions_cross_handpd_spiral_to_kaggle_spiral.csv \
-    --treat    results/results_2a_verify_cross_h2k_4seed/predictions_cross_handpd_spiral_to_kaggle_spiral.csv
-```
-
-**3. Cross-cohort Kaggle→HandPD, suppressed (verified):**
-```bash
 python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets_2a/kaggle \
     --task spiral --test-root Datasets_2a/HandPD --test-task spiral --test-name handpd \
     --models efficientnet_b0 --seeds 999 1001 1002 1003
-python compare_2a_vs_baseline.py --model efficientnet_b0 \
+```
+Hierarchical (seed-then-subject) bootstrap, one call per row:
+```bash
+# within HandPD, inner validation (primary row); concatenate the per-seed files first
+python hierarchical_bootstrap.py --protocol P2_subject --model efficientnet_b0 \
+    --baseline innerval_raw_allseeds_predictions.csv \
+    --treat    innerval_supp_allseeds_predictions.csv
+# within HandPD, test-fold early stopping
+python hierarchical_bootstrap.py --protocol P2_subject --model efficientnet_b0 \
+    --baseline results/results_verify_combined_4seed/predictions_handpd_spiral.csv \
+    --treat    results/results_2a_verify_seeds_999_1001_1002_1003/predictions_handpd_spiral.csv
+# cross-cohort
+python hierarchical_bootstrap.py --model efficientnet_b0 \
+    --baseline results/results_verify_cross_h2k_4seed/predictions_cross_handpd_spiral_to_kaggle_spiral.csv \
+    --treat    results/results_2a_verify_cross_h2k_4seed/predictions_cross_handpd_spiral_to_kaggle_spiral.csv
+python hierarchical_bootstrap.py --model efficientnet_b0 \
     --baseline results/results_verify_cross_k2h_4seed/predictions_cross_kaggle_spiral_to_handpd_spiral.csv \
     --treat    results/results_2a_verify_cross_k2h_4seed/predictions_cross_kaggle_spiral_to_handpd_spiral.csv
 ```
+The flat-bootstrap sensitivity check is `compare_2a_vs_baseline.py` with the
+same arguments. Figure 6: `python make_forest_plot.py` (values recorded at
+the top of the script).
 
-**Figure 6 (forest plot)** — edit the recorded `ROWS` values at the top of
-`make_forest_plot.py` to match the `compare_2a_vs_baseline.py` console output
-above (by design, the figure never re-derives numbers — see the script's own
-docstring), then:
+Intensity-preserving suppression variant (Results, causal section):
 ```bash
-python make_forest_plot.py
+python mech2_suppression.py --in-root Datasets/HandPD --out-root Datasets_2a_intensity/HandPD \
+    --target-height 512 --intensity-preserve
+python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_2a_intensity/HandPD \
+    --task spiral --models efficientnet_b0 --seeds 999 1001 1002 1003
+```
+
+## Table 6 - Within-cohort disease decodability by view
+
+```bash
+python background_disease_probe.py      # raw and suppressed, full/background/inpainted/trace
+python rerun_binary_mask.py             # binary stroke mask column
+python rerun_background_patches.py      # ink-free background patches column
 ```
 
 ---
 
-## Positive control (Section 3.3 / Figure 4)
+## Positive control (Figure 4)
 
 ```bash
 python inject_marker.py --in-root Datasets/HandPD --out-root Datasets_marker/HandPD --task spiral
 python mech2_suppression.py --in-root Datasets_marker/HandPD --out-root Datasets_marker_2a/HandPD --target-height 512
-
-# step (a): probe on raw-marked
-python marker_probe.py --root Datasets_marker/HandPD --label raw-marked
-# step (b): probe on suppressed-marked
-python marker_probe.py --root Datasets_marker_2a/HandPD --label suppressed-marked
-
-# step (c): trained classifier, raw-marked vs. suppressed-marked, five seeds
+python marker_probe.py --root Datasets_marker/HandPD --label raw-marked          # step (a)
+python marker_probe.py --root Datasets_marker_2a/HandPD --label suppressed-marked # step (b)
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_marker/HandPD \
-    --task spiral --models efficientnet_b0 --seeds 1 2 3 4 5
+    --task spiral --models efficientnet_b0 --seeds 1 2 3 4 5                     # step (c), raw
 python pd_loso_pipeline_cross_dataset.py --dataset handpd --root Datasets_marker_2a/HandPD \
-    --task spiral --models efficientnet_b0 --seeds 1 2 3 4 5
-
+    --task spiral --models efficientnet_b0 --seeds 1 2 3 4 5                     # step (c), suppressed
+python check_marker_survival.py   # fraction of the marker kept as ink after suppression
 python make_positive_control_fig.py
 ```
 
----
-
-## Deep CORAL baseline (Section "Implications for future mechanisms", Figure 9)
+## Deep CORAL pilot (Figure 8)
 
 ```bash
 python coral_baseline.py --train-root Datasets/HandPD --train-task spiral \
@@ -325,41 +175,28 @@ python coral_baseline.py --train-root Datasets/HandPD --train-task spiral \
 python make_intervention_comparison_fig.py
 ```
 
----
+## Figures 1, 2 and 7
 
-## Legacy: architecture diagram thumbnails (unused)
-
-`make_pipeline_thumbs.py` cropped real-data thumbnails for an earlier,
-TikZ-rendered version of Figure 1. Figure 1 is now a standalone supplied
-diagram (`figures/handwriting_architecture.pdf`), so this script's output
-is no longer referenced in the manuscript; kept only for provenance.
-```bash
-python make_pipeline_thumbs.py
-```
-
-## Figure 2 (masking panel)
-
-```bash
-python make_masking_panel.py
-```
-
-## Figure 8 (worked example)
-
-```bash
-python train_demo_checkpoint.py --root Datasets/HandPD --task spiral \
-    --model efficientnet_b0 --seed 1234 --out demo_ckpt/efficientnet_b0_handpd_spiral_full.pt
-python make_worked_example.py
-```
+- Figure 1 (pipeline overview) was drawn in PowerPoint; `make_pipeline_thumbs.py`
+  crops the real-data thumbnails used inside it.
+- Figure 2 (all six views): `python make_masking_panel.py`
+- Figure 7 (calibration): `python make_calibration_table.py` (writes
+  `calibration_table.csv`, Supplementary Table S5), then
+  `python make_calibration_fig.py`.
 
 ---
 
-## Important operational note (from the original harness)
+## Supplementary Material
 
-The harness hard-codes `out_dir="results"` — every
-`pd_loso_pipeline_cross_dataset.py` run **overwrites** the previous run's
-CSVs in `results/`. Move or rename the `results/` folder after each run
-before starting the next one (as the folder names under `results/` in this
-repository already reflect), e.g.:
-```bash
-mv results results_my_new_run_name
-```
+| Item | Command(s) |
+|---|---|
+| Table S1, stratified re-identification and label-shuffle control | `python leak_decomposition_probe.py --handpd-glob "Datasets/HandPD/**/*.jpg" --kaggle-glob "Datasets/kaggle/drawings/**/*.png" --modes full --save-features` then `python stratified_reid.py` |
+| Table S2, rendering ladder on suppressed images | `python rendering_invariance_probe.py --handpd-glob "Datasets_2a/HandPD/**/*.jpg" --kaggle-glob "Datasets_2a/kaggle/drawings/**/*.png" --out rendering_invariance_results_suppressed.json` |
+| Table S3, HandPD pen-only ladders | `python handpd_clean_split.py`; `python rendering_invariance_penonly.py`; `python rendering_invariance_penonly_suppressed.py` |
+| Table S4, meander and wave | `pd_loso_pipeline_cross_dataset.py --task meander` (HandPD) / `--task wave` (Kaggle), raw and `Datasets_2a`, `--seeds 1 2 3 4 5`, then `compare_2a_vs_baseline.py --protocol P2_subject`. These numbers come from the earlier harness version (three folds, test-fold early stopping); prediction files are in `results/`. |
+| Table S5, calibration | `python make_calibration_table.py` |
+| Tables S6-S7, masking and background-swap evaluation (20 classifiers) | `python reliance_eval_allfolds.py` (5 folds x seeds 999, 1001-1003; writes `reliance_allfolds.csv`), then `python summarize_reliance.py`. The single-checkpoint column: `python train_demo_checkpoint.py ...` (below), `python systematic_masking_eval.py`, `python background_swap_eval.py` |
+| Table S8, spiral-only reanalysis | the Table 2, 4, S2 and S3 commands with `--handpd-glob "Datasets/HandPD/Spiral*/*.jpg"` and `--kaggle-glob "Datasets/kaggle/drawings/spiral/**/*.png"` (and the `Datasets_2a` equivalents) |
+| Figure S1, worked example | `python train_demo_checkpoint.py --root Datasets/HandPD --task spiral --model efficientnet_b0 --seed 1234 --out demo_ckpt/efficientnet_b0_handpd_spiral_full.pt` then `python make_worked_example.py` |
+| Note N1, resolution and aspect-ratio control | `python aspect_ratio_control.py` |
+| Note N2, guide/pen colour assignment | `python verify_guide_color.py` |

@@ -1,5 +1,7 @@
-"""Calibration figure (Table 8): grouped bars of Brier score and ECE across
-evaluation regimes. Numbers come directly from Table 8's own cells
+"""Calibration figure (Figure 7): grouped bars of Brier score and ECE across
+evaluation regimes, four seeds (999, 1001-1003), test-fold early stopping for
+P1/P2 as in Table 1. Numbers come directly from Supplementary Table S5
+(calibration_table.csv from make_calibration_table.py)
 (recorded, not re-derived here) so the figure always matches the numbers
 quoted in the manuscript text.
 """
@@ -10,8 +12,8 @@ from pub_style import apply_style, rounded_gradient_bar, value_label, clean_spin
 apply_style()
 
 REGIMES = ["P1\n(image-level)", "P2\n(subject-\ngrouped)", "HandPD\n$\\rightarrow$Kaggle", "Kaggle\n$\\rightarrow$HandPD"]
-BRIER = [(0.090, 0.003), (0.100, 0.009), (0.275, 0.017), (0.257, 0.029)]
-ECE = [(0.141, 0.012), (0.106, 0.015), (0.239, 0.014), (0.330, 0.037)]
+BRIER = [(0.047, 0.004), (0.067, 0.008), (0.277, 0.022), (0.236, 0.041)]
+ECE = [(0.091, 0.011), (0.106, 0.019), (0.220, 0.049), (0.274, 0.080)]
 
 x = np.arange(len(REGIMES))
 width = 0.34
@@ -44,6 +46,6 @@ ax.legend(handles, ["Brier score", "ECE"], loc="upper left", fontsize=9.5, frame
 clean_spines(ax)
 
 plt.tight_layout()
-plt.savefig("calibration_fig.png", dpi=220)
+plt.savefig("calibration_fig.png", dpi=300)
 plt.savefig("calibration_fig.pdf")
 print("done")

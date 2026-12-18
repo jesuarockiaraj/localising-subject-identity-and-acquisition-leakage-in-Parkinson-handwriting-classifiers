@@ -1,0 +1,6 @@
+[data] 368 spiral images
+PD (darker patch): n=296  mean ink-fraction in patch region =0.365  (fraction of images with >10% patch classified as ink: 1.000)
+HC (lighter patch): n=72  mean ink-fraction in patch region =0.000  (fraction of images with >10% patch classified as ink: 0.000)
+
+Overall: mean ink-fraction in patch region = 0.294 (n=368)
+Baseline comparison: a 48x48 patch covers 0.0110 of a typical image area (rough; actual width varies); a mean ink-fraction well above the image's overall ink-pixel fraction inside the patch region specifically would indicate the marker is being picked up as ink.

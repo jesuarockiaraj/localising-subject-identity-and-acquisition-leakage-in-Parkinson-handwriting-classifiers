@@ -1,0 +1,31 @@
+20 models, seeds [np.int64(999), np.int64(1001), np.int64(1002), np.int64(1003)]
+
+HandPD held-out, subject-level AUC (mean +/- SD over seeds, [range])
+full                         0.900 +/- 0.010   [0.889-0.912]   P(PD) PD 0.911  HC 0.556   n=92
+trace                        0.830 +/- 0.015   [0.813-0.848]   P(PD) PD 0.707  HC 0.493   n=92
+binary_mask                  0.795 +/- 0.027   [0.770-0.833]   P(PD) PD 0.733  HC 0.560   n=92
+background_white             0.665 +/- 0.069   [0.602-0.764]   P(PD) PD 0.480  HC 0.430   n=92
+background_inpaint           0.521 +/- 0.050   [0.453-0.559]   P(PD) PD 0.550  HC 0.544   n=92
+swap_self                    0.901 +/- 0.013   [0.885-0.912]   P(PD) PD 0.946  HC 0.705   n=92
+swap_same_label              0.869 +/- 0.025   [0.834-0.890]   P(PD) PD 0.957  HC 0.769   n=92
+swap_opposite_label          0.770 +/- 0.039   [0.729-0.823]   P(PD) PD 0.942  HC 0.845   n=92
+handpd_trace_kaggle_bg       0.840 +/- 0.025   [0.812-0.871]   P(PD) PD 0.826  HC 0.558   n=92
+
+Agreement with full-image predicted class (subject level, mean over seeds)
+  trace                 0.842
+  binary_mask           0.851
+  background_white      0.465
+  background_inpaint    0.663
+
+Background swap: P(PD) shift from same-label to opposite-label background
+  seed 999: 59/92 subjects shift toward background label; mean shift PD -0.014, HC +0.032
+  seed 1001: 60/92 subjects shift toward background label; mean shift PD -0.012, HC +0.063
+  seed 1002: 73/92 subjects shift toward background label; mean shift PD -0.015, HC +0.119
+  seed 1003: 73/92 subjects shift toward background label; mean shift PD -0.019, HC +0.092
+  AUC opposite - same: -0.099 +/- 0.024 over seeds
+  pooled: 265/368 subject-seeds toward background label (sign test p=1.4e-17; seeds not independent)
+
+Kaggle (never in training), AUC per trained model (mean +/- SD over models)
+  kaggle_native             0.735 +/- 0.065   mean P(PD) 0.377   models=20
+  kaggle_self               0.732 +/- 0.049   mean P(PD) 0.429   models=20
+  kaggle_trace_handpd_bg    0.601 +/- 0.062   mean P(PD) 0.849   models=20

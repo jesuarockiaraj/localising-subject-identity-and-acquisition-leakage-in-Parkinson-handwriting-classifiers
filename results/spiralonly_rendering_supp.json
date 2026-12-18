@@ -1,0 +1,26 @@
+{
+  "color": {
+    "reid_at_1": 0.2404255319148936,
+    "reid_chance": 0.0062189054726368145,
+    "cohort_auc": 1.0,
+    "cohort_balacc": 0.9986413043478262,
+    "n": 470,
+    "n_subjects": 120
+  },
+  "gray": {
+    "reid_at_1": 0.2404255319148936,
+    "reid_chance": 0.0062189054726368145,
+    "cohort_auc": 1.0,
+    "cohort_balacc": 0.9986413043478262,
+    "n": 470,
+    "n_subjects": 120
+  },
+  "uniform": {
+    "reid_at_1": 0.23617021276595745,
+    "reid_chance": 0.0062189054726368145,
+    "cohort_auc": 0.9998401534526854,
+    "cohort_balacc": 0.9901960784313726,
+    "n": 470,
+    "n_subjects": 120
+  }
+}

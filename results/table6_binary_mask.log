@@ -1,0 +1,12 @@
+
+[HandPD / raw] 368 images from Datasets/HandPD
+  n=368  PD frac=0.804  n_subjects=92
+  disease-decodability [full      ] AUC=0.926  BalAcc=0.844
+  disease-decodability [binary_mask] AUC=0.894  BalAcc=0.791
+
+[Kaggle / raw] 102 images from Datasets/kaggle
+  n=102  PD frac=0.500  n_subjects=28
+  disease-decodability [full      ] AUC=0.891  BalAcc=0.824
+  disease-decodability [binary_mask] AUC=0.875  BalAcc=0.814
+
+[done] wrote binary_mask_disease_results.json

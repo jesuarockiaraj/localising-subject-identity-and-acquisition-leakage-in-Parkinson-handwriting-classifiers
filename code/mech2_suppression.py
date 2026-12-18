@@ -101,7 +101,20 @@ def render(mask, shape):
     return out
 
 
-def process(rgb, do_2a=True, do_2b=False, target_height=512, preserve_template=False):
+def render_intensity(flat, mask, shape):
+    """Intensity-preserving variant: ink pixels keep their flattened grayscale
+    value (not forced to pure black); background is still flattened to white.
+    Separates "background removed" from "stroke binarized" as two effects --
+    a positive-control marker painted below the Sauvola threshold will NOT
+    survive here, unlike with render(), since there is no forced black fill."""
+    out = np.full((shape[0], shape[1], 3), 255, np.uint8)
+    ink_vals = flat[mask].astype(np.uint8)
+    out[mask] = ink_vals[:, None]
+    return out
+
+
+def process(rgb, do_2a=True, do_2b=False, target_height=512, preserve_template=False,
+            intensity_preserve=False):
     rgb = standardize_resolution(rgb, target_height)
     gray = _to_gray(rgb)
     flat = flatten_background(gray) if do_2a else gray
@@ -110,8 +123,10 @@ def process(rgb, do_2a=True, do_2b=False, target_height=512, preserve_template=F
     if do_2b and not preserve_template:
         mask = suppress_template_intensity(flat, mask)
         used_2b = True
-    return render(mask, gray.shape), dict(applied_2a=do_2a, applied_2b=used_2b,
-                                          ink_fraction=float(mask.mean()))
+    clean = render_intensity(flat, mask, gray.shape) if intensity_preserve else render(mask, gray.shape)
+    return clean, dict(applied_2a=do_2a, applied_2b=used_2b,
+                        intensity_preserve=intensity_preserve,
+                        ink_fraction=float(mask.mean()))
 
 
 def qc_montage(rgb, clean, out_path):
@@ -133,6 +148,9 @@ def main():
     ap.add_argument("--do-2b", action="store_true", help="ENABLE template removal (ambiguous)")
     ap.add_argument("--preserve-template", action="store_true",
                     help="with --do-2b: skip 2b but keep 2a (recommended variant)")
+    ap.add_argument("--intensity-preserve", action="store_true",
+                    help="keep ink pixels' original grayscale value instead of forcing "
+                         "pure black; isolates background-removal from stroke-binarization")
     ap.add_argument("--target-height", type=int, default=512)
     ap.add_argument("--qc-every", type=int, default=0,
                     help="write a side-by-side QC image every N files (0=off) into out-root/_qc")
@@ -160,7 +178,8 @@ def main():
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         clean, _ = process(rgb, do_2a=not args.no_2a, do_2b=args.do_2b,
                            target_height=args.target_height,
-                           preserve_template=args.preserve_template)
+                           preserve_template=args.preserve_template,
+                           intensity_preserve=args.intensity_preserve)
         # MIRROR the relative path; keep stem, force .png
         rel = p.relative_to(in_root).with_suffix(".png")
         dst = out_root / rel

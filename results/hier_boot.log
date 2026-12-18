@@ -1,0 +1,24 @@
+--- within-cohort HandPD spiral (P2) ---
+
+=== mechanism-2 (2a) vs baseline | protocol=P2_subject | HIERARCHICAL bootstrap ===
+  seeds: 4  valid bootstrap draws: 2000
+  baseline  AUC : 0.944
+  2a        AUC : 0.898
+  paired dAUC   : -0.045  (95% CI -0.088 .. -0.007)
+  P(dAUC > 0)   : 0.006
+--- cross-cohort HandPD->Kaggle ---
+
+=== mechanism-2 (2a) vs baseline | cross-dataset | HIERARCHICAL bootstrap ===
+  seeds: 4  valid bootstrap draws: 2000
+  baseline  AUC : 0.703
+  2a        AUC : 0.662
+  paired dAUC   : -0.041  (95% CI -0.181 .. +0.089)
+  P(dAUC > 0)   : 0.279
+--- cross-cohort Kaggle->HandPD ---
+
+=== mechanism-2 (2a) vs baseline | cross-dataset | HIERARCHICAL bootstrap ===
+  seeds: 4  valid bootstrap draws: 2000
+  baseline  AUC : 0.647
+  2a        AUC : 0.664
+  paired dAUC   : +0.020  (95% CI -0.211 .. +0.200)
+  P(dAUC > 0)   : 0.596

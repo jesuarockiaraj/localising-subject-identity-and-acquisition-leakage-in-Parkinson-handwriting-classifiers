@@ -1,0 +1,26 @@
+[load] 368 spiral images | 92 subjects (74 PD / 18 HC) | 296 PD imgs / 72 HC imgs
+[load] images/subject: min=4 median=4 max=4 | examples: ['0068-1.jpg', '0068-2.jpg', '0068-3.jpg']
+[load] 102 spiral images | 28 subjects (15 PD / 13 HC) | 51 PD imgs / 51 HC imgs
+[load] images/subject: min=3 median=3 max=15 | examples: ['V01HE01.png', 'V02HE01.png', 'V03HE1.png']
+[prep] HandPD 368 / Kaggle 102 drawings in 130s
+[seed 999 fold 0] train 244 / val 48 / held-out 76 drawings (4 HC subjects)  elapsed 5.6 min
+[seed 999 fold 1] train 244 / val 48 / held-out 76 drawings (4 HC subjects)  elapsed 8.9 min
+[seed 999 fold 2] train 248 / val 48 / held-out 72 drawings (4 HC subjects)  elapsed 14.0 min
+[seed 999 fold 3] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 17.5 min
+[seed 999 fold 4] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 20.8 min
+[seed 1001 fold 0] train 240 / val 52 / held-out 76 drawings (4 HC subjects)  elapsed 23.8 min
+[seed 1001 fold 1] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 29.0 min
+[seed 1001 fold 2] train 240 / val 52 / held-out 76 drawings (4 HC subjects)  elapsed 34.1 min
+[seed 1001 fold 3] train 244 / val 52 / held-out 72 drawings (4 HC subjects)  elapsed 39.4 min
+[seed 1001 fold 4] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 43.2 min
+[seed 1002 fold 0] train 244 / val 48 / held-out 76 drawings (4 HC subjects)  elapsed 50.2 min
+[seed 1002 fold 1] train 244 / val 48 / held-out 76 drawings (4 HC subjects)  elapsed 58.2 min
+[seed 1002 fold 2] train 244 / val 52 / held-out 72 drawings (4 HC subjects)  elapsed 63.5 min
+[seed 1002 fold 3] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 71.7 min
+[seed 1002 fold 4] train 244 / val 52 / held-out 72 drawings (3 HC subjects)  elapsed 76.1 min
+[seed 1003 fold 0] train 240 / val 52 / held-out 76 drawings (4 HC subjects)  elapsed 79.6 min
+[seed 1003 fold 1] train 248 / val 48 / held-out 72 drawings (3 HC subjects)  elapsed 83.5 min
+[seed 1003 fold 2] train 248 / val 48 / held-out 72 drawings (3 HC subjects)  elapsed 86.6 min
+[seed 1003 fold 3] train 240 / val 52 / held-out 76 drawings (4 HC subjects)  elapsed 89.8 min
+[seed 1003 fold 4] train 248 / val 48 / held-out 72 drawings (4 HC subjects)  elapsed 93.4 min
+[done] reliance_allfolds.csv (19368 rows) in 93.4 min

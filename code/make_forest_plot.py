@@ -1,8 +1,12 @@
 """Forest plot of paired delta-AUC (raw vs. 2a-suppressed), EfficientNet-B0 only.
 
-Point estimates and CIs come directly from compare_2a_vs_baseline.py console
+Point estimates and CIs come directly from hierarchical_bootstrap.py console
 output (recorded numbers, not re-derived here) so the figure always matches
-the numbers quoted in the manuscript text.
+the numbers quoted in the manuscript text. The hierarchical (nested) bootstrap
+resamples seeds first, then subjects within each resampled seed, separating
+subject-sampling variance from seed-to-seed variance -- see hier_boot.log.
+The inner-validation within-cohort row is from hierarchical_bootstrap.py on
+innerval_raw/supp_allseeds_predictions.csv (Supporting_Files).
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -12,12 +16,13 @@ apply_style()
 
 # label, mean dAUC, ci_lo, ci_hi
 ROWS = [
-    ("Cross-cohort\nHandPD$\\rightarrow$Kaggle (verified)", -0.040, -0.339, 0.221),
-    ("Cross-cohort\nKaggle$\\rightarrow$HandPD (verified)", 0.017, -0.404, 0.309),
-    ("Within-cohort\nHandPD spiral (verified)", -0.045, -0.134, 0.029),
+    ("Cross-cohort\nHandPD$\\rightarrow$Kaggle", -0.041, -0.181, 0.089),
+    ("Cross-cohort\nKaggle$\\rightarrow$HandPD", 0.020, -0.211, 0.200),
+    ("Within-cohort HandPD spiral\n(inner validation)", -0.025, -0.078, 0.029),
+    ("Within-cohort HandPD spiral\n(test-fold stopping)", -0.045, -0.088, -0.007),
 ]
 
-fig, ax = plt.subplots(figsize=(6.6, 3.7))
+fig, ax = plt.subplots(figsize=(6.6, 4.4))
 ys = np.arange(len(ROWS))[::-1]
 
 for i, (y, (label, mean, lo, hi)) in enumerate(zip(ys, ROWS)):
@@ -42,6 +47,6 @@ ax.tick_params(axis="y", length=0)
 ax.grid(axis="y", visible=False)
 
 plt.tight_layout()
-plt.savefig("auc_forest.png", dpi=220)
+plt.savefig("auc_forest.png", dpi=300)
 plt.savefig("auc_forest.pdf")
 print("done")

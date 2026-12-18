@@ -484,6 +484,42 @@ def subject_bootstrap_ci(rows: pd.DataFrame, metric: str,
 # ==============================================================================
 # Cross-validation runners
 # ==============================================================================
+def carve_inner_validation(tr_samples: list, cfg: Config, frac_splits: int = 6):
+    """Post-review fix (Reviewer 1 & 2, both independently): the within-cohort
+    P1/P2/LOSO folds used to pass the TEST fold itself to train_one_fold as the
+    early-stopping validation set, so the reported checkpoint for each fold was
+    chosen by a metric computed on the same data later reported as that fold's
+    held-out performance -- exactly the kind of leakage this paper is about.
+
+    This carves a subject-grouped ~1/frac_splits slice OUT OF THE TRAINING FOLD
+    ONLY (never touching the test fold) for early stopping, the same approach
+    already used correctly in run_cross_dataset(). Falls back to validating on
+    the training set itself only if there are too few subjects/classes to hold
+    one out (matches run_cross_dataset's own fallback).
+    """
+    y = np.array([s.label for s in tr_samples])
+    groups = np.array([s.subject for s in tr_samples])
+    if any(g is None for g in groups):
+        # no subject ids to group by (shouldn't happen for P1/P2/LOSO on these
+        # datasets, but fail safe): plain stratified split, not grouped.
+        from sklearn.model_selection import StratifiedKFold
+        per_class = min(np.bincount(y))
+        k = min(frac_splits, per_class)
+        if k < 2:
+            return tr_samples, tr_samples
+        skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=cfg.seed)
+        tr_idx, va_idx = next(iter(skf.split(np.zeros(len(y)), y)))
+        return [tr_samples[i] for i in tr_idx], [tr_samples[i] for i in va_idx]
+
+    per_class = min(len({g for g, yy in zip(groups, y) if yy == c}) for c in (0, 1))
+    k = min(frac_splits, per_class)
+    if k < 2:
+        return tr_samples, tr_samples
+    sgkf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=cfg.seed)
+    tr_idx, va_idx = next(iter(sgkf.split(np.zeros(len(y)), y, groups)))
+    return [tr_samples[i] for i in tr_idx], [tr_samples[i] for i in va_idx]
+
+
 def run_protocol(samples, cfg: Config, model_name: str, protocol: str) -> pd.DataFrame:
     """protocol in {'P1_image', 'P2_subject', 'LOSO'} -> per-image predictions."""
     y = np.array([s.label for s in samples])
@@ -523,13 +559,16 @@ def run_protocol(samples, cfg: Config, model_name: str, protocol: str) -> pd.Dat
 
     records = []
     for fold_id, (tr_idx, te_idx) in enumerate(folds):
-        tr = [samples[i] for i in tr_idx]
+        tr_full = [samples[i] for i in tr_idx]
         te = [samples[i] for i in te_idx]
-        train_subjects = {s.subject for s in tr}
+        train_subjects = {s.subject for s in tr_full}
+        # inner validation slice carved OUT OF THE TRAINING FOLD for early
+        # stopping; te is never touched until final prediction (post-review fix).
+        tr, va = carve_inner_validation(tr_full, cfg)
         model = build_model(model_name)
         model = train_one_fold(model,
                                DrawingDataset(tr, cfg.img_size, train=True),
-                               DrawingDataset(te, cfg.img_size, train=False),
+                               DrawingDataset(va, cfg.img_size, train=False),
                                cfg)
         loader = DataLoader(DrawingDataset(te, cfg.img_size, train=False),
                             batch_size=cfg.batch_size, shuffle=False, num_workers=2)
@@ -543,7 +582,7 @@ def run_protocol(samples, cfg: Config, model_name: str, protocol: str) -> pd.Dat
                 "same_subject_in_train": bool(s.subject in train_subjects),
             })
         print(f"  [{protocol}/{model_name}] fold {fold_id} done "
-              f"({len(te)} test imgs)")
+              f"({len(tr)} inner-train / {len(va)} inner-val / {len(te)} test imgs)")
     return pd.DataFrame.from_records(records)
 
 
