@@ -3,9 +3,8 @@
 Code, result data and figures behind every table and figure in the manuscript
 *"Localising subject-identity leakage and cohort shortcuts in Parkinson's
 handwriting classifiers: background suppression removes the targeted signal
-without improving honest-protocol accuracy."* The manuscript and its
-Supplementary Material are in `manuscript/`. For the exact command behind
-every table and figure, see **[REPRODUCE.md](REPRODUCE.md)**.
+without improving honest-protocol accuracy."* (under review at Frontiers in
+Digital Health). For the exact command behind every table and figure, see **[REPRODUCE.md](REPRODUCE.md)**.
 
 ## Repository structure
 
@@ -15,7 +14,6 @@ results/      predictions, summary CSVs, logs and JSON results behind every
               table and figure, so tables and figures can be regenerated
               without re-running GPU training
 figures/      every figure used in the manuscript
-manuscript/   manuscript and Supplementary Material (.tex source + PDF)
 requirements.txt
 ```
 
