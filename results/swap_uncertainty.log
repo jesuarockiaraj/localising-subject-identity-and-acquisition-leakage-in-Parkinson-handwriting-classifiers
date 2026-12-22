@@ -1,0 +1,13 @@
+Descriptive (seed-averaged, one value per subject)
+  HC: n=18  toward background label 18/18  mean shift +0.076  median +0.078
+  PD: n=74  toward background label 65/74  mean shift -0.015  median -0.008
+
+(1) Subject-cluster bootstrap (stratified by class, subjects kept across seeds)
+  mean shift HC: +0.076  95% CI +0.053 to +0.100
+  mean shift PD: -0.015  95% CI -0.020 to -0.010
+  AUC(opposite) - AUC(same), seed-averaged: -0.099  95% CI -0.133 to -0.066
+
+(2) Donor-aware model-block bootstrap (20 blocks = (seed, fold) models)
+  mean shift HC: +0.076  95% CI +0.051 to +0.101
+  mean shift PD: -0.015  95% CI -0.025 to -0.005
+  models whose mean shift points toward the background label: HC 19/20, PD 15/20

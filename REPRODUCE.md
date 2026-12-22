@@ -111,7 +111,19 @@ python pd_loso_pipeline_cross_dataset.py --dataset kaggle --root Datasets_2a/kag
     --task spiral --test-root Datasets_2a/HandPD --test-task spiral --test-name handpd \
     --models efficientnet_b0 --seeds 999 1001 1002 1003
 ```
-Hierarchical (seed-then-subject) bootstrap, one call per row:
+Primary paired subject-cluster bootstrap (Table 5, Figure 6, Table S9 first two
+columns), one call per row; each call prints the seeds-resampled (primary) and
+seeds-fixed variants. Use the same `--baseline`/`--treat` files as the
+hierarchical commands below, for example:
+```bash
+python paired_subject_bootstrap.py --protocol P2_subject \
+    --baseline innerval_raw_allseeds_predictions.csv \
+    --treat    innerval_supp_allseeds_predictions.csv
+```
+Output for all six comparisons is in `paired_subject_bootstrap.log`.
+
+Hierarchical (seed-then-subject) bootstrap of the first revision
+(sensitivity check, Table S9), one call per row:
 ```bash
 # within HandPD, inner validation (primary row); concatenate the per-seed files first
 python hierarchical_bootstrap.py --protocol P2_subject --model efficientnet_b0 \
@@ -195,8 +207,9 @@ python make_intervention_comparison_fig.py
 | Table S3, HandPD pen-only ladders | `python handpd_clean_split.py`; `python rendering_invariance_penonly.py`; `python rendering_invariance_penonly_suppressed.py` |
 | Table S4, meander and wave | `pd_loso_pipeline_cross_dataset.py --task meander` (HandPD) / `--task wave` (Kaggle), raw and `Datasets_2a`, `--seeds 1 2 3 4 5`, then `compare_2a_vs_baseline.py --protocol P2_subject`. These numbers come from the earlier harness version (three folds, test-fold early stopping); prediction files are in `results/`. |
 | Table S5, calibration | `python make_calibration_table.py` |
-| Tables S6-S7, masking and background-swap evaluation (20 classifiers) | `python reliance_eval_allfolds.py` (5 folds x seeds 999, 1001-1003; writes `reliance_allfolds.csv`), then `python summarize_reliance.py`. The single-checkpoint column: `python train_demo_checkpoint.py ...` (below), `python systematic_masking_eval.py`, `python background_swap_eval.py` |
+| Tables S6-S7, masking and background-swap evaluation (20 classifiers) | `python reliance_eval_allfolds.py` (5 folds x seeds 999, 1001-1003; writes `reliance_allfolds.csv`), then `python summarize_reliance.py` and `python swap_uncertainty.py` (subject-cluster and donor-aware intervals). The single-checkpoint column: `python train_demo_checkpoint.py ...` (below), `python systematic_masking_eval.py`, `python background_swap_eval.py` |
 | Table S8, spiral-only reanalysis | the Table 2, 4, S2 and S3 commands with `--handpd-glob "Datasets/HandPD/Spiral*/*.jpg"` and `--kaggle-glob "Datasets/kaggle/drawings/spiral/**/*.png"` (and the `Datasets_2a` equivalents) |
 | Figure S1, worked example | `python train_demo_checkpoint.py --root Datasets/HandPD --task spiral --model efficientnet_b0 --seed 1234 --out demo_ckpt/efficientnet_b0_handpd_spiral_full.pt` then `python make_worked_example.py` |
 | Note N1, resolution and aspect-ratio control | `python aspect_ratio_control.py` |
+| Section 2.7, inner-split check (no fallback used) | `python check_inner_split.py` (writes the per-fold branch and subject overlap; see `check_inner_split.log`) |
 | Note N2, guide/pen colour assignment | `python verify_guide_color.py` |

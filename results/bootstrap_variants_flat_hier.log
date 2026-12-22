@@ -1,0 +1,42 @@
+## inner raw->supp
+  baseline  AUC : 0.911
+  2a        AUC : 0.886
+  paired dAUC   : -0.024  (95% CI -0.132 .. +0.082)
+  P(dAUC > 0)   : 0.332
+  paired dAUC   : -0.025  (95% CI -0.078 .. +0.029)
+  P(dAUC > 0)   : 0.175
+## inner raw->int
+  baseline  AUC : 0.911
+  2a        AUC : 0.884
+  paired dAUC   : -0.026  (95% CI -0.107 .. +0.041)
+  P(dAUC > 0)   : 0.301
+  paired dAUC   : -0.027  (95% CI -0.068 .. +0.012)
+  P(dAUC > 0)   : 0.089
+## inner supp->int
+  baseline  AUC : 0.886
+  2a        AUC : 0.884
+  paired dAUC   : -0.003  (95% CI -0.085 .. +0.084)
+  P(dAUC > 0)   : 0.472
+  paired dAUC   : -0.002  (95% CI -0.044 .. +0.041)
+  P(dAUC > 0)   : 0.466
+## testfold
+  baseline  AUC : 0.944
+  2a        AUC : 0.898
+  paired dAUC   : -0.045  (95% CI -0.134 .. +0.029)
+  P(dAUC > 0)   : 0.121
+  paired dAUC   : -0.045  (95% CI -0.088 .. -0.007)
+  P(dAUC > 0)   : 0.006
+## H2K
+  baseline  AUC : 0.703
+  2a        AUC : 0.662
+  paired dAUC   : -0.040  (95% CI -0.339 .. +0.221)
+  P(dAUC > 0)   : 0.396
+  paired dAUC   : -0.041  (95% CI -0.181 .. +0.089)
+  P(dAUC > 0)   : 0.279
+## K2H
+  baseline  AUC : 0.647
+  2a        AUC : 0.664
+  paired dAUC   : +0.017  (95% CI -0.404 .. +0.309)
+  P(dAUC > 0)   : 0.723
+  paired dAUC   : +0.020  (95% CI -0.211 .. +0.200)
+  P(dAUC > 0)   : 0.596

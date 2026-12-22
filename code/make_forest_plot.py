@@ -1,12 +1,13 @@
 """Forest plot of paired delta-AUC (raw vs. 2a-suppressed), EfficientNet-B0 only.
 
-Point estimates and CIs come directly from hierarchical_bootstrap.py console
-output (recorded numbers, not re-derived here) so the figure always matches
-the numbers quoted in the manuscript text. The hierarchical (nested) bootstrap
-resamples seeds first, then subjects within each resampled seed, separating
-subject-sampling variance from seed-to-seed variance -- see hier_boot.log.
-The inner-validation within-cohort row is from hierarchical_bootstrap.py on
-innerval_raw/supp_allseeds_predictions.csv (Supporting_Files).
+Point estimates and CIs are recorded from paired_subject_bootstrap.py
+(variant "subject-cluster+seed", 5000 draws, seed 0; see
+paired_subject_bootstrap.log), so the figure always matches the numbers
+quoted in the manuscript text. Each draw resamples subjects once and uses
+that same subject set in every seed (preserving the subjects' shared
+sampling variation across seeds), and also resamples the seeds. Within-
+cohort rows use innerval_* (inner validation) and the 4-seed test-fold
+prediction files; see REPRODUCE.md.
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -16,10 +17,10 @@ apply_style()
 
 # label, mean dAUC, ci_lo, ci_hi
 ROWS = [
-    ("Cross-cohort\nHandPD$\\rightarrow$Kaggle", -0.041, -0.181, 0.089),
-    ("Cross-cohort\nKaggle$\\rightarrow$HandPD", 0.020, -0.211, 0.200),
-    ("Within-cohort HandPD spiral\n(inner validation)", -0.025, -0.078, 0.029),
-    ("Within-cohort HandPD spiral\n(test-fold stopping)", -0.045, -0.088, -0.007),
+    ("Cross-cohort\nHandPD$\\rightarrow$Kaggle", -0.041, -0.283, 0.185),
+    ("Cross-cohort\nKaggle$\\rightarrow$HandPD", 0.017, -0.214, 0.210),
+    ("Within-cohort HandPD spiral\n(inner validation)", -0.025, -0.096, 0.043),
+    ("Within-cohort HandPD spiral\n(test-fold stopping)", -0.046, -0.113, 0.013),
 ]
 
 fig, ax = plt.subplots(figsize=(6.6, 4.4))

@@ -1,0 +1,12 @@
+within inner-val raw->supp       subject-cluster       n_subj= 92 seeds=4 raw=0.911 treat=0.886 dAUC=-0.025 95%CI -0.078 to +0.020 P(d>0)=0.169 SE=0.025
+within inner-val raw->supp       subject-cluster+seed  n_subj= 92 seeds=4 raw=0.911 treat=0.886 dAUC=-0.025 95%CI -0.096 to +0.043 P(d>0)=0.229 SE=0.035
+within inner-val raw->intensity  subject-cluster       n_subj= 92 seeds=4 raw=0.911 treat=0.884 dAUC=-0.027 95%CI -0.066 to +0.011 P(d>0)=0.085 SE=0.020
+within inner-val raw->intensity  subject-cluster+seed  n_subj= 92 seeds=4 raw=0.911 treat=0.884 dAUC=-0.027 95%CI -0.084 to +0.022 P(d>0)=0.153 SE=0.027
+within inner-val supp->intensity subject-cluster       n_subj= 92 seeds=4 raw=0.886 treat=0.884 dAUC=-0.002 95%CI -0.043 to +0.040 P(d>0)=0.446 SE=0.021
+within inner-val supp->intensity subject-cluster+seed  n_subj= 92 seeds=4 raw=0.886 treat=0.884 dAUC=-0.002 95%CI -0.057 to +0.056 P(d>0)=0.460 SE=0.029
+within test-fold raw->supp       subject-cluster       n_subj= 92 seeds=4 raw=0.944 treat=0.898 dAUC=-0.046 95%CI -0.106 to +0.003 P(d>0)=0.036 SE=0.028
+within test-fold raw->supp       subject-cluster+seed  n_subj= 92 seeds=4 raw=0.944 treat=0.898 dAUC=-0.046 95%CI -0.113 to +0.013 P(d>0)=0.059 SE=0.032
+H->K raw->supp                   subject-cluster       n_subj= 28 seeds=4 raw=0.703 treat=0.662 dAUC=-0.041 95%CI -0.254 to +0.167 P(d>0)=0.363 SE=0.110
+H->K raw->supp                   subject-cluster+seed  n_subj= 28 seeds=4 raw=0.703 treat=0.662 dAUC=-0.041 95%CI -0.283 to +0.185 P(d>0)=0.372 SE=0.118
+K->H raw->supp                   subject-cluster       n_subj= 92 seeds=4 raw=0.647 treat=0.664 dAUC=+0.017 95%CI -0.044 to +0.077 P(d>0)=0.699 SE=0.031
+K->H raw->supp                   subject-cluster+seed  n_subj= 92 seeds=4 raw=0.647 treat=0.664 dAUC=+0.017 95%CI -0.214 to +0.210 P(d>0)=0.587 SE=0.108

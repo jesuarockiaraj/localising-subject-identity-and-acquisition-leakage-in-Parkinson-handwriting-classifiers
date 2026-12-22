@@ -2,8 +2,8 @@
 
 Code, result data and figures behind every table and figure in the manuscript
 *"Localising subject-identity leakage and cohort shortcuts in Parkinson's
-handwriting classifiers: background suppression removes the targeted signal
-without improving honest-protocol accuracy."* (under review at Frontiers in
+handwriting classifiers: background suppression eliminates the probe-detectable
+background signal without improving honest-protocol accuracy."* (under review at Frontiers in
 Digital Health). For the exact command behind every table and figure, see **[REPRODUCE.md](REPRODUCE.md)**.
 
 ## Repository structure
@@ -73,13 +73,16 @@ Supplementary Tables S1-S8, Figure S1, Notes N1-N2).
 | `handpd_clean_split.py`, `verify_guide_color.py` | HandPD guide vs. pen colour split and its verification | Pen-only results; Note N2 |
 | `rendering_invariance_penonly.py`, `rendering_invariance_penonly_suppressed.py` | Rendering ladder with HandPD's guide excluded | Table S3 |
 | `aspect_ratio_control.py` | Pad-to-square vs. stretch control | Note N1 |
-| `hierarchical_bootstrap.py` | Paired seed-then-subject bootstrap of Delta AUC | Table 5, Figure 6 |
-| `compare_2a_vs_baseline.py` | Flat paired bootstrap (sensitivity check) | Table 5 sensitivity values, Table S4 |
+| `paired_subject_bootstrap.py` | Paired subject-cluster bootstrap of Delta AUC (one subject draw shared by all seeds, seeds also resampled; primary) | Table 5, Figure 6, Table S9 |
+| `hierarchical_bootstrap.py` | Seed-then-subject bootstrap of the first revision (sensitivity check) | Table S9 |
+| `compare_2a_vs_baseline.py` | Flat paired bootstrap (sensitivity check) | Table S9, Table S4 |
 | `make_forest_plot.py` | Forest plot from recorded bootstrap output | Figure 6 |
 | `inject_marker.py`, `marker_probe.py`, `check_marker_survival.py`, `make_positive_control_fig.py` | Positive control: marker injection, probe, marker survival after suppression, figure | Figure 4 |
 | `coral_baseline.py`, `make_intervention_comparison_fig.py` | Deep CORAL pilot and comparison figure | Figure 8 |
 | `make_calibration_table.py`, `make_calibration_fig.py` | Brier score and 10-bin ECE | Table S5, Figure 7 |
 | `reliance_eval_allfolds.py`, `summarize_reliance.py` | Masking and background-swap evaluation of 20 trained classifiers (5 folds x 4 seeds) | Tables S6, S7 |
+| `swap_uncertainty.py` | Subject-cluster and donor-aware (per-model block) bootstrap of the background-swap shift | Section 3.13, Table S7 |
+| `check_inner_split.py` | Replays every outer fold and confirms the inner validation split is always subject-grouped (no fallback, no subject overlap) | Section 2.7 |
 | `systematic_masking_eval.py`, `background_swap_eval.py`, `train_demo_checkpoint.py`, `demo_predict.py`, `make_worked_example.py` | Single-checkpoint version of the same evaluation, and the worked example | "Single ckpt" column of Tables S6-S7; Figure S1 |
 | `make_masking_panel.py` | Example of all six views | Figure 2 |
 | `make_baseline_fig.py`, `make_rendering_ladder_fig.py`, `make_pipeline_thumbs.py`, `pub_style.py` | Remaining figures and shared styling | Figures 1 (thumbnails), 3, 5 |

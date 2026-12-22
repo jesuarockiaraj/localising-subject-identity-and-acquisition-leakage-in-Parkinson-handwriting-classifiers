@@ -1,0 +1,30 @@
+HandPD spiral: 368 images, 92 subjects, missing subject ids = 0
+  k=10 seed= 999 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed= 999 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1001 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1001 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1002 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1002 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1003 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1003 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1234 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1234 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed= 999 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed= 999 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1001 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1001 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1002 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1002 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1003 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1003 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1234 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k= 5 seed=1234 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+HandPD meander: 368 images, 92 subjects, missing subject ids = 0
+  k=10 seed=1234 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1234 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+Kaggle spiral: 102 images, 28 subjects, missing subject ids = 0
+  k=10 seed=1234 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1234 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+Kaggle wave: 102 images, 28 subjects, missing subject ids = 0
+  k=10 seed=1234 P1_image   branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
+  k=10 seed=1234 P2_subject branch=['subject-grouped'] subjects in both inner-train and inner-val = 0
