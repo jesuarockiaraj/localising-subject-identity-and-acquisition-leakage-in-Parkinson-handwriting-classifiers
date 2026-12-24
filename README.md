@@ -2,8 +2,8 @@
 
 Code, result data and figures behind every table and figure in the manuscript
 *"Localising subject-identity leakage and cohort shortcuts in Parkinson's
-handwriting classifiers: background suppression eliminates the probe-detectable
-background signal without detectably improving honest-protocol accuracy."* (under review at Frontiers in
+handwriting classifiers: background suppression eliminates the background-only
+representation without detectably improving honest-protocol accuracy."* (under review at Frontiers in
 Digital Health). For the exact command behind every table and figure, see **[REPRODUCE.md](REPRODUCE.md)**.
 
 ## Repository structure
